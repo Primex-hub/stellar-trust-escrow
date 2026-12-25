@@ -10,22 +10,23 @@ export async function up(prisma) {
     ALTER TABLE refresh_tokens
       ADD COLUMN IF NOT EXISTS family_id TEXT,
       ADD COLUMN IF NOT EXISTS used_at TIMESTAMPTZ,
-      ADD COLUMN IF NOT EXISTS revoked_at TIMESTAMPTZ
+      ADD COLUMN IF NOT EXISTS revoked_at TIMESTAMPTZ;
   `);
 
   await prisma.$executeRawUnsafe(`
     UPDATE refresh_tokens
     SET family_id = gen_random_uuid()::text
-    WHERE family_id IS NULL
+    WHERE family_id IS NULL;
   `);
 
   await prisma.$executeRawUnsafe(`
     ALTER TABLE refresh_tokens
-      ALTER COLUMN family_id SET NOT NULL
+      ALTER COLUMN family_id SET DEFAULT gen_random_uuid()::text,
+      ALTER COLUMN family_id SET NOT NULL;
   `);
 
   await prisma.$executeRawUnsafe(`
-    CREATE INDEX IF NOT EXISTS idx_refresh_tokens_family_id ON refresh_tokens(family_id)
+    CREATE INDEX IF NOT EXISTS idx_refresh_tokens_family_id ON refresh_tokens(family_id);
   `);
 }
 
